@@ -15,6 +15,8 @@ from slicer.parameterNodeWrapper import (
 )
 
 from slicer import vtkMRMLScalarVolumeNode
+from slicer import vtkMRMLMarkupsFiducialNode
+from slicer import vtkMRMLModelNode
 
 
 #
@@ -110,15 +112,21 @@ class SphereFromTwoMarkupsParameterNode:
     """
     The parameters needed by module.
 
-    inputVolume - The volume to threshold.
+    inputMarkups - The markup points to generate the sphere
+    outputModel - The generated sphere
     imageThreshold - The value at which to threshold the input volume.
+    
+    --Not used--
     invertThreshold - If true, will invert the threshold.
     thresholdedVolume - The output volume that will contain the thresholded volume.
     invertedVolume - The output volume that will contain the inverted thresholded volume.
     """
 
-    inputVolume: vtkMRMLScalarVolumeNode
+    inputMarkups: vtkMRMLMarkupsFiducialNode
+    outputModel: vtkMRMLModelNode
     imageThreshold: Annotated[float, WithinRange(-100, 500)] = 100
+    
+    # Not used, could delete later
     invertThreshold: bool = False
     thresholdedVolume: vtkMRMLScalarVolumeNode
     invertedVolume: vtkMRMLScalarVolumeNode
@@ -209,10 +217,10 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
         self.setParameterNode(self.logic.getParameterNode())
 
         # Select default input nodes if nothing is selected yet to save a few clicks for the user
-        if not self._parameterNode.inputVolume:
-            firstVolumeNode = slicer.mrmlScene.GetFirstNodeByClass("vtkMRMLScalarVolumeNode")
-            if firstVolumeNode:
-                self._parameterNode.inputVolume = firstVolumeNode
+        if not self._parameterNode.inputMarkups:
+            firstMarkupsFinudialNode = slicer.mrmlScene.GetFirstNodeByClass("vtkMRMLMarkupsFiducialNode")
+            if firstMarkupsFinudialNode:
+                self._parameterNode.inputMarkups = firstMarkupsFinudialNode
 
     def setParameterNode(self, inputParameterNode: SphereFromTwoMarkupsParameterNode | None) -> None:
         """
@@ -232,7 +240,7 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
             self._checkCanApply()
 
     def _checkCanApply(self, caller=None, event=None) -> None:
-        if self._parameterNode and self._parameterNode.inputVolume and self._parameterNode.thresholdedVolume:
+        if self._parameterNode and self._parameterNode.inputMarkups and self._parameterNode.thresholdedVolume:
             self.ui.applyButton.toolTip = _("Compute output volume")
             self.ui.applyButton.enabled = True
         else:
@@ -276,7 +284,7 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
         return SphereFromTwoMarkupsParameterNode(super().getParameterNode())
 
     def process(self,
-                inputVolume: vtkMRMLScalarVolumeNode,
+                inputMarkups: vtkMRMLMarkupsFiducialNode,
                 outputVolume: vtkMRMLScalarVolumeNode,
                 imageThreshold: float,
                 invert: bool = False,
@@ -284,14 +292,14 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
         """
         Run the processing algorithm.
         Can be used without GUI widget.
-        :param inputVolume: volume to be thresholded
+        :param inputMarkups: markups to generate the sphere
         :param outputVolume: thresholding result
         :param imageThreshold: values above/below this threshold will be set to 0
         :param invert: if True then values above the threshold will be set to 0, otherwise values below are set to 0
         :param showResult: show output volume in slice viewers
         """
 
-        if not inputVolume or not outputVolume:
+        if not inputMarkups or not outputVolume:
             raise ValueError("Input or output volume is invalid")
 
         import time
@@ -301,7 +309,7 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
 
         # Compute the thresholded output volume using the "Threshold Scalar Volume" CLI module
         cliParams = {
-            "InputVolume": inputVolume.GetID(),
+            "inputMarkups": inputMarkups.GetID(),
             "OutputVolume": outputVolume.GetID(),
             "ThresholdValue": imageThreshold,
             "ThresholdType": "Above" if invert else "Below",
@@ -354,10 +362,10 @@ class SphereFromTwoMarkupsTest(ScriptedLoadableModuleTest):
         import SampleData
 
         registerSampleData()
-        inputVolume = SampleData.downloadSample("SphereFromTwoMarkups1")
+        inputMarkups = SampleData.downloadSample("SphereFromTwoMarkups1")
         self.delayDisplay("Loaded test data set")
 
-        inputScalarRange = inputVolume.GetImageData().GetScalarRange()
+        inputScalarRange = inputMarkups.GetImageData().GetScalarRange()
         self.assertEqual(inputScalarRange[0], 0)
         self.assertEqual(inputScalarRange[1], 695)
 
@@ -369,13 +377,13 @@ class SphereFromTwoMarkupsTest(ScriptedLoadableModuleTest):
         logic = SphereFromTwoMarkupsLogic()
 
         # Test algorithm with non-inverted threshold
-        logic.process(inputVolume, outputVolume, threshold, True)
+        logic.process(inputMarkups, outputVolume, threshold, True)
         outputScalarRange = outputVolume.GetImageData().GetScalarRange()
         self.assertEqual(outputScalarRange[0], inputScalarRange[0])
         self.assertEqual(outputScalarRange[1], threshold)
 
         # Test algorithm with inverted threshold
-        logic.process(inputVolume, outputVolume, threshold, False)
+        logic.process(inputMarkups, outputVolume, threshold, False)
         outputScalarRange = outputVolume.GetImageData().GetScalarRange()
         self.assertEqual(outputScalarRange[0], inputScalarRange[0])
         self.assertEqual(outputScalarRange[1], inputScalarRange[1])
