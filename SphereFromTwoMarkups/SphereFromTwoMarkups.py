@@ -115,21 +115,11 @@ class SphereFromTwoMarkupsParameterNode:
     inputMarkups - The markup points to generate the sphere
     outputModel - The generated sphere
     imageThreshold - The value at which to threshold the input volume.
-    
-    --Not used--
-    invertThreshold - If true, will invert the threshold.
-    thresholdedVolume - The output volume that will contain the thresholded volume.
-    invertedVolume - The output volume that will contain the inverted thresholded volume.
     """
 
     inputMarkups: vtkMRMLMarkupsFiducialNode
     outputModel: vtkMRMLModelNode
     imageThreshold: Annotated[float, WithinRange(-100, 500)] = 100
-    
-    # Not used, could delete later
-    invertThreshold: bool = False
-    thresholdedVolume: vtkMRMLScalarVolumeNode
-    invertedVolume: vtkMRMLScalarVolumeNode
 
 
 #
@@ -331,10 +321,8 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
         Run the processing algorithm.
         Can be used without GUI widget.
         :param inputMarkups: markups to generate the sphere
-        :param outputVolume: thresholding result
+        :param outputVolume: generated sphere model
         :param imageThreshold: values above/below this threshold will be set to 0
-        :param invert: if True then values above the threshold will be set to 0, otherwise values below are set to 0
-        :param showResult: show output volume in slice viewers
         """
 
         if not inputMarkups:
