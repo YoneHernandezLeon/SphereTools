@@ -305,6 +305,8 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
         sphere = vtk.vtkSphereSource()
         sphere.SetRadius(radius)
         sphere.SetCenter(center)
+        sphere.SetThetaResolution(40)
+        sphere.SetPhiResolution(40)
         sphere.Update()
         
         if outputModel is None:
