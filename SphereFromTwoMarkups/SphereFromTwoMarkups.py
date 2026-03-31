@@ -283,6 +283,46 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
     def getParameterNode(self):
         return SphereFromTwoMarkupsParameterNode(super().getParameterNode())
 
+    def generateSphereFromMarkups(self, markupsNode, outputModel):
+        
+        import math
+        
+        # Init variables
+        firstMarkup = [0.0, 0.0, 0.0]
+        secondMarkup = [0.0, 0.0, 0.0]
+        
+        # Get markups positions
+        markupsNode.GetNthControlPointPositionWorld(0, firstMarkup)
+        markupsNode.GetNthControlPointPositionWorld(1, secondMarkup)
+        
+        # Get center and radius of sphere
+        center = [
+            (firstMarkup[0] + secondMarkup[0]) / 2,
+            (firstMarkup[1] + secondMarkup[1]) / 2,
+            (firstMarkup[2] + secondMarkup[2]) / 2
+        ]
+        
+        radius = math.sqrt(
+            (firstMarkup[0] - secondMarkup[0]) ** 2,
+            (firstMarkup[1] - secondMarkup[1]) ** 2,
+            (firstMarkup[2] - secondMarkup[2]) ** 2
+        ) / 2
+        
+        # Generate the sphere using calculated center and radius
+        sphere = vtk.vtkSphereSource()
+        sphere.SetRadius(radius)
+        sphere.SetCenter(center)
+        sphere.Update()
+        
+        # Show the sphere in Slicer3D
+        outputModel.SetAndObservePolyData(sphere.GetOutput())
+        
+        outputModel.CreateDefaultDisplayNodes()
+        outputModel.GetDisplayModule().SetVisibility(True)
+        outputModel.GetDisplayNode().SetSliceIntersectionVisibility(True)
+        
+        return outputModel
+
     def process(self,
                 inputMarkups: vtkMRMLMarkupsFiducialNode,
                 outputVolume: vtkMRMLScalarVolumeNode,
