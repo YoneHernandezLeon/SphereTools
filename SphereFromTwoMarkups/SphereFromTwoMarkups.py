@@ -283,7 +283,7 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
     def getParameterNode(self):
         return SphereFromTwoMarkupsParameterNode(super().getParameterNode())
 
-    def generateSphereFromMarkups(self, markupsNode, outputModel):
+    def generateSphereFromMarkups(self, markupsNode, outputModel=None):
         
         import math
         
@@ -303,8 +303,8 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
         ]
         
         radius = math.sqrt(
-            (firstMarkup[0] - secondMarkup[0]) ** 2,
-            (firstMarkup[1] - secondMarkup[1]) ** 2,
+            (firstMarkup[0] - secondMarkup[0]) ** 2 +
+            (firstMarkup[1] - secondMarkup[1]) ** 2 +
             (firstMarkup[2] - secondMarkup[2]) ** 2
         ) / 2
         
@@ -314,11 +314,17 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
         sphere.SetCenter(center)
         sphere.Update()
         
+        if outputModel is None:
+            outputModel = slicer.mrmlScene.AddNewNodeByClass(
+                "vtkMRMLModelNode", "SphereModel"
+            )
+
         # Show the sphere in Slicer3D
         outputModel.SetAndObservePolyData(sphere.GetOutput())
         
         outputModel.CreateDefaultDisplayNodes()
-        outputModel.GetDisplayModule().SetVisibility(True)
+
+        outputModel.GetDisplayNode().SetVisibility(True)
         outputModel.GetDisplayNode().SetSliceIntersectionVisibility(True)
         
         return outputModel
