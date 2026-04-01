@@ -171,6 +171,9 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
         
         # CheckBoxes
         self.ui.autoUpdateCheckBox.connect("toggled(bool)", self.onEnableAutoUpdate)
+        
+        # Sliders
+        self.ui.opacitySliderWidget.valueChanged.connect(self.onOpacityChanged)
 
         # Make sure parameter node is initialized (needed for module reload)
         self.initializeParameterNode()
@@ -258,6 +261,23 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
             self.observedMarkupNode = self.ui.inputSelector.currentNode()
             self._markupsObserverTag = self.observedMarkupNode.AddObserver(
                 slicer.vtkMRMLMarkupsNode.PointModifiedEvent, self.onMarkupsUpdated)
+            self.onApplyButton()
+    
+    def onOpacityChanged(self, value):
+        if not self.ui.autoUpdateCheckBox.checked:
+            return
+
+        output_model = self.ui.outputSelector.currentNode()
+
+        if output_model is None:
+            return
+
+        display_node = output_model.GetDisplayNode()
+        if display_node is None:
+            return
+
+        display_node.SetOpacity(value)
+        display_node.Modified()
 
     def onMarkupsUpdated(self, caller=None, event=None):
         self.onApplyButton()
