@@ -310,7 +310,7 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
         outputModel.CreateDefaultDisplayNodes()
 
         outputModel.GetDisplayNode().SetVisibility(True)
-        outputModel.GetDisplayNode().SetSliceIntersectionVisibility(True)
+        outputModel.GetDisplayNode().SetVisibility2D(True)
         
         return outputModel
 
