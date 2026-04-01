@@ -264,27 +264,27 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
             self._markupsObserverTag = self.observedMarkupNode.AddObserver(
                 slicer.vtkMRMLMarkupsNode.PointModifiedEvent, self.onMarkupsUpdated)
             
-            output_model = self.ui.outputSelector.currentNode()
+            outputNode = self.ui.outputSelector.currentNode()
             inputNode = self.ui.inputSelector.currentNode()
 
-            if output_model is not None and self.hasExactlyTwoMarkups(inputNode):
+            if outputNode is not None and self.hasExactlyTwoMarkups(inputNode):
                 self.onApplyButton()
     
     def onOpacityChanged(self, value):
         if not self.ui.autoUpdateCheckBox.checked:
             return
 
-        output_model = self.ui.outputSelector.currentNode()
+        outputNode = self.ui.outputSelector.currentNode()
 
-        if output_model is None:
+        if outputNode is None:
             return
 
-        display_node = output_model.GetDisplayNode()
-        if display_node is None:
+        displayNode = outputNode.GetDisplayNode()
+        if displayNode is None:
             return
 
-        display_node.SetOpacity(value)
-        display_node.Modified()
+        displayNode.SetOpacity(value)
+        displayNode.Modified()
 
     def onMarkupsUpdated(self, caller=None, event=None):
         self.onApplyButton()
