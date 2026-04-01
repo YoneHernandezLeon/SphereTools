@@ -115,11 +115,13 @@ class SphereFromTwoMarkupsParameterNode:
     inputMarkups - The markup points to generate the sphere
     outputModel - The generated sphere
     opacity - The level of opacity of the sphere.
+    autoUpdate - Update the sphere when markups or opacity change.
     """
 
     inputMarkups: vtkMRMLMarkupsFiducialNode
     outputModel: vtkMRMLModelNode
     opacity: Annotated[float, WithinRange(0.0, 1.0)] = 0.5
+    autoUpdate: bool = False
 
 #
 # SphereFromTwoMarkupsWidget

@@ -123,6 +123,9 @@
         <property name="text">
          <string/>
         </property>
+        <property name="SlicerParameterName" stdset="0">
+         <string notr="true">autoUpdate</string>
+        </property>
        </widget>
       </item>
      </layout>
