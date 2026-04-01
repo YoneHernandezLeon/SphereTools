@@ -255,7 +255,7 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
             self.observedMarkupNode.RemoveObserver(self._markupsObserverTag)
             self.observedMarkupNode = None
             self._markupsObserverTag = None
-        if autoUpdate and self.ui.inputSelector.currentNode:
+        if autoUpdate and self.ui.inputSelector.currentNode():
             self.observedMarkupNode = self.ui.inputSelector.currentNode()
             self._markupsObserverTag = self.observedMarkupNode.AddObserver(
                 slicer.vtkMRMLMarkupsNode.PointModifiedEvent, self.onMarkupsUpdated)
