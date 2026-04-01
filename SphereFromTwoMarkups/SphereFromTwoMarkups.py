@@ -139,6 +139,8 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
         self.logic = None
         self._parameterNode = None
         self._parameterNodeGuiTag = None
+        self.observedMarkupNode = None
+        self._markupsObserverTag = None
 
     def setup(self) -> None:
         """Called when the user opens the module the first time and the widget is initialized."""
@@ -167,6 +169,9 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
 
         # Buttons
         self.ui.applyButton.connect("clicked(bool)", self.onApplyButton)
+        
+        # CheckBoxes
+        self.ui.autoUpdateCheckBox.connect("toggled(bool)", self.onEnableAutoUpdate)
 
         # Make sure parameter node is initialized (needed for module reload)
         self.initializeParameterNode()
@@ -244,6 +249,19 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
             self.logic.process(self.ui.inputSelector.currentNode(), self.ui.outputSelector.currentNode())
 
             self.ui.outputSelector.setCurrentNode(self.logic.sphere)
+
+    def onEnableAutoUpdate(self, autoUpdate):
+        if self._markupsObserverTag:
+            self.observedMarkupNode.RemoveObserver(self._markupsObserverTag)
+            self.observedMarkupNode = None
+            self._markupsObserverTag = None
+        if autoUpdate and self.ui.inputSelector.currentNode:
+            self.observedMarkupNode = self.ui.inputSelector.currentNode()
+            self._markupsObserverTag = self.observedMarkupNode.AddObserver(
+                slicer.vtkMRMLMarkupsNode.PointModifiedEvent, self.onMarkupsUpdated)
+
+    def onMarkupsUpdated(self, caller=None, event=None):
+        self.onApplyButton()
 #
 # SphereFromTwoMarkupsLogic
 #
