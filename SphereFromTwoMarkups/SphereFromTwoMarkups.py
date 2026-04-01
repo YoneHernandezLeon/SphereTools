@@ -265,7 +265,9 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
                 slicer.vtkMRMLMarkupsNode.PointModifiedEvent, self.onMarkupsUpdated)
             
             output_model = self.ui.outputSelector.currentNode()
-            if output_model is not None:
+            inputNode = self.ui.inputSelector.currentNode()
+
+            if output_model is not None and self.hasExactlyTwoMarkups(inputNode):
                 self.onApplyButton()
     
     def onOpacityChanged(self, value):
@@ -286,6 +288,9 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
 
     def onMarkupsUpdated(self, caller=None, event=None):
         self.onApplyButton()
+
+    def hasExactlyTwoMarkups(self, markupsNode):
+        return markupsNode is not None and markupsNode.GetNumberOfControlPoints == 2
 #
 # SphereFromTwoMarkupsLogic
 #
@@ -371,6 +376,9 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
 
         if not inputMarkups:
             raise ValueError("Input is invalid")
+    
+        if inputMarkups.GetNumberOfControlPoints() != 2:
+            raise ValueError("Exactly 2 control points are required")
 
         import time
 
