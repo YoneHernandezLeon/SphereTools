@@ -114,13 +114,12 @@ class SphereFromTwoMarkupsParameterNode:
 
     inputMarkups - The markup points to generate the sphere
     outputModel - The generated sphere
-    imageThreshold - The value at which to threshold the input volume.
+    opacity - The level of opacity of the sphere.
     """
 
     inputMarkups: vtkMRMLMarkupsFiducialNode
     outputModel: vtkMRMLModelNode
-    imageThreshold: Annotated[float, WithinRange(-100, 500)] = 100
-
+    opacity: Annotated[float, WithinRange(0.0, 1.0)] = 0.5
 
 #
 # SphereFromTwoMarkupsWidget
@@ -246,7 +245,7 @@ class SphereFromTwoMarkupsWidget(ScriptedLoadableModuleWidget, VTKObservationMix
         """Run processing when user clicks "Apply" button."""
         with slicer.util.tryWithErrorDisplay(_("Failed to compute results."), waitCursor=True):
             # Compute output
-            self.logic.process(self.ui.inputSelector.currentNode(), self.ui.outputSelector.currentNode())
+            self.logic.process(self.ui.inputSelector.currentNode(), self.ui.outputSelector.currentNode(), self.ui.opacitySliderWidget.value)
 
             self.ui.outputSelector.setCurrentNode(self.logic.sphere)
 
@@ -284,7 +283,7 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
     def getParameterNode(self):
         return SphereFromTwoMarkupsParameterNode(super().getParameterNode())
 
-    def generateSphereFromMarkups(self, markupsNode, outputModel=None):
+    def generateSphereFromMarkups(self, markupsNode, outputModel=None, opacity=0.5):
         
         import math
         
@@ -329,12 +328,14 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
 
         outputModel.GetDisplayNode().SetVisibility(True)
         outputModel.GetDisplayNode().SetVisibility2D(True)
+        outputModel.GetDisplayNode().SetOpacity(opacity)
         
         return outputModel
 
     def process(self,
                 inputMarkups: vtkMRMLMarkupsFiducialNode,
-                outputModel: vtkMRMLModelNode) -> None:
+                outputModel: vtkMRMLModelNode,
+                opacity: float) -> None:
         """
         Run the processing algorithm.
         Can be used without GUI widget.
@@ -351,7 +352,7 @@ class SphereFromTwoMarkupsLogic(ScriptedLoadableModuleLogic):
         startTime = time.time()
         logging.info("Processing started")
 
-        self.sphere = self.generateSphereFromMarkups(inputMarkups, outputModel)
+        self.sphere = self.generateSphereFromMarkups(inputMarkups, outputModel, opacity)
 
         stopTime = time.time()
         logging.info(f"Processing completed in {stopTime-startTime:.2f} seconds")
